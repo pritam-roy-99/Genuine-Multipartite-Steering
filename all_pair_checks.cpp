@@ -11,5 +11,64 @@ bool cut(const vector<U>&g,U S,U T,int r){if(r>=5)return true;for(int k=0;k<2;k+
 bool allcert(const vector<U>&g){int n=g.size();U V=(1u<<n)-1;for(int a=0;a<n;a++)for(int b=a+1;b<n;b++){U ab=(1u<<a)|(1u<<b);if(rk(g,ab,V^ab)!=2)return false;}
 for(int s=1;s<=4;s++){U u=(1u<<s)-1;while(u<=V){if(!cut(g,u,V^u,rk(g,u,V^u,5)))return false;U c=u&-u,v=u+c;if(v>V)break;u=v|(((v^u)>>2)/c);}}
 for(U u=1;u<(1u<<(n-1));u++){U v=V^u;if(__builtin_popcount(u)<=4||__builtin_popcount(v)<=4)continue;if(!cut(g,u,v,rk(g,u,v,5)))return false;}return true;}
-int main(){// Check equivalence against original pair-first search on independent small graphs.
-mt19937_64 checkrng(203);for(int n=6;n<=12;n++)for(int i=0;i<20;i++){vector<U>g(n);for(int a=0;a<n;a++)for(int b=a+1;b<n;b++)if(checkrng()&1){g[a]|=1u<<b;g[b]|=1u<<a;}bool z=true;for(int a=0;a<n&&z;a++)for(int b=a+1;b<n&&z;b++)if(!cert(g,a,b))z=false;if(z!=allcert(g)){cerr<<"Self-test failed\n";return 1;}}cerr<<"140 pair-first/cut-first checks passed\n";mt19937_64 rng(20261128);ofstream f("all_pair_extension.csv");f<<"n,index,adjacency_masks,all_pair_pass\n";for(int n=17;n<=24;n++){int N=n<=20?20:10,pass=0;for(int i=0;i<N;i++){vector<U>g(n);for(int a=0;a<n;a++)for(int b=a+1;b<n;b++)if(rng()&1){g[a]|=1u<<b;g[b]|=1u<<a;}bool c=allcert(g);pass+=c;f<<n<<','<<i<<',';for(int a=0;a<n;a++){if(a)f<<';';f<<g[a];}f<<','<<c<<'\n';f.flush();}cerr<<n<<" "<<pass<<"/"<<N<<'\n';}}
+bool pair_first(const vector<U>& g) {
+    int n=g.size();
+    for (int a=0; a<n; ++a) for (int b=a+1; b<n; ++b)
+        if (!cert(g,a,b)) return false;
+    return true;
+}
+
+int main() {
+    // The 140 small-graph cases cover negative outcomes at this fixed seed.
+    mt19937_64 checkrng(203);
+    for (int n=6; n<=12; ++n) for (int i=0; i<20; ++i) {
+        vector<U> g(n);
+        for (int a=0; a<n; ++a) for (int b=a+1; b<n; ++b)
+            if (checkrng()&1) { g[a]|=1u<<b; g[b]|=1u<<a; }
+        if (pair_first(g)!=allcert(g)) {
+            cerr << "Pair-first/cut-first self-test failed\n";
+            return 1;
+        }
+    }
+    // Frozen successes from seed 20261128: (n,index)=(19,18),(20,10).
+    // Keep fixtures separate from the sampling RNG so published data are unchanged.
+    const vector<vector<U>> positive_fixtures = {
+        {115682,243185,121296,314784,101830,441099,181527,219423,497919,
+         464929,428122,174012,25510,88098,340173,200063,320407,36834,83752},
+        {537316,918592,589033,1031156,373928,596893,652815,328253,493096,
+         936425,760150,333356,1043581,4189,299588,349532,826872,5898,121754,71279},
+    };
+    for (const auto& g:positive_fixtures) {
+        if (!pair_first(g) || !allcert(g)) {
+            cerr << "Positive pair-first/cut-first fixture failed at n=" << g.size() << '\n';
+            return 1;
+        }
+    }
+    cerr << "140 random equivalence checks and 2 positive fixtures: PASS\n";
+    mt19937_64 rng(20261128);
+    const int expected_pass[] = {0,0,1,2,2,5,3,5};
+    ofstream f("all_pair_extension.csv");
+    f << "n,index,adjacency_masks,all_pair_pass\n";
+    for (int n=17; n<=24; ++n) {
+        int N=n<=20?20:10, pass=0;
+        for (int i=0; i<N; ++i) {
+            vector<U> g(n);
+            for (int a=0; a<n; ++a) for (int b=a+1; b<n; ++b)
+                if (rng()&1) { g[a]|=1u<<b; g[b]|=1u<<a; }
+            bool c=allcert(g);
+            pass+=c;
+            f << n << ',' << i << ',';
+            for (int a=0; a<n; ++a) { if (a) f << ';'; f << g[a]; }
+            f << ',' << c << '\n';
+            f.flush();
+        }
+        cerr << n << " " << pass << "/" << N << '\n';
+        if (pass!=expected_pass[n-17]) {
+            cerr << "Fixed-seed all-pair extension regression mismatch at n=" << n << '\n';
+            return 1;
+        }
+    }
+    cerr << "Fixed-seed all-pair extension counts: PASS\n";
+    return 0;
+}
+

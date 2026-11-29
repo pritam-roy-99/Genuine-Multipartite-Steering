@@ -1,4 +1,4 @@
-# Fundamental Limits and Robust Certification of Genuine Multipartite Steering
+# Exact Activation Boundaries and Robust Certification of Genuine Multipartite Steering
 
 Pritam Roy  
 S. N. Bose National Centre for Basic Sciences, Kolkata, India
@@ -18,7 +18,7 @@ python -m pip install -r requirements.txt
 bash reproduce.sh
 ```
 
-The script runs the notebooks and C++ programs in dependency order and writes the generated CSV files and PDF figures locally. The notebooks can also be run individually in JupyterLab. Run the graph enumeration and rank tests before the reduced-check and plotting notebooks. The all-pair tests for larger graphs can be computationally expensive.
+The script runs the notebooks and C++ programs in dependency order and writes the generated CSV files and PDF figures locally. Each invocation also retains a log and executed notebooks in a separate timestamped directory under `runs/`, including when a calculation fails. The notebooks can also be run individually in JupyterLab. Run the graph enumeration and rank tests before the reduced-check and plotting notebooks. The dense-graph check in `verify_exact.ipynb` requires `random_graphs.csv` and `sparse_checks.csv`; missing inputs raise an error. The all-pair tests for larger graphs can be computationally expensive.
 
 ## Calculations
 
@@ -45,7 +45,7 @@ The graph-atlas census is exhaustive. The random-graph calculations use the foll
 | Reduced trusted-check sets | Up to 3000 candidate subsets, first rank-certified graph at each size | 20261127 |
 | Generator-sum search | 12 starts, at most 80 iterations, 15 bipartitions | 20261127 |
 
-The larger-graph program includes a self-test on 140 graphs (seed 203). The illustrative dense graph in Fig. 2 uses seed 15.
+The larger-graph program includes a self-test on 140 graphs (seed 203) and two fixed successful graphs from the larger-size samples (19 vertices, sample 18; 20 vertices, sample 10). Both the pair-first and cut-first implementations must certify these positive fixtures. The graph programs assert the fixed-seed summary counts; the graph and reduced-check notebooks assert the manuscript's Tables VI and VII. The shot-budget notebook checks strict integer-boundary rounding and the actual rounded Hoeffding margins. The illustrative dense graph in Fig. 2 uses seed 15.
 
 ## Outputs
 
@@ -53,6 +53,7 @@ The larger-graph program includes a self-test on 140 graphs (seed 203). The illu
 - `random_graphs.csv`, `random_summary.csv`, `all_pair_extension.csv`: random-graph rank tests.
 - `sparse_checks.csv`: reduced stabilizer-check sets.
 - `generator_benchmark.csv`, `noise_budget.csv`: generator search and statistical estimates.
+- `runs/<timestamp>-<suffix>/`: retained `reproduce.log`, run status, and executed notebooks; generated run directories are ignored by Git.
 - `figures/`: seven plot PDFs and the circuit PDF. Fig. 3 uses `noise.pdf` and `visibility_geometry.pdf`; Fig. 6 uses `random.pdf` and `finite.pdf`.
 
 Adjacency masks and stabilizer labels are stored as decimal representations of binary strings, with bit `j` corresponding to vertex `j`. An all-pair flag of `-1` in `random_graphs.csv` denotes a test that was not performed.
@@ -61,4 +62,5 @@ The rank and stabilizer criteria are sufficient certificates: failure of a test 
 
 ## Citation
 
-Please cite *Fundamental Limits and Robust Certification of Genuine Multipartite Steering* (Pritam Roy) and the repository commit used for the calculation.
+Please cite *Exact Activation Boundaries and Robust Certification of Genuine Multipartite Steering* (Pritam Roy) and the repository commit used for the calculation.
+
