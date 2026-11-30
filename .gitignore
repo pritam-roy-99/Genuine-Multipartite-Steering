@@ -9,5 +9,6 @@ __pycache__/
 .venv/
 /random_checks
 /all_pair_checks
+/full_kernel_checks
 .ipynb_checkpoints/
 /runs/
