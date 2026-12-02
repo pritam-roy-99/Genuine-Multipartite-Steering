@@ -24,6 +24,7 @@ The two-site census requires a C++17 compiler (`g++`). The native C++ sources ar
 | [stabiliser_optimisation.ipynb](stabiliser_optimisation.ipynb) | Reduced trusted stabiliser sets and dense-graph noise thresholds |
 | [multipartite_graph_certification.ipynb](multipartite_graph_certification.ipynb) | Structured graph states, local depolarisation and random graph census for multiple untrusted parties |
 | [noise_and_shot_budget.ipynb](noise_and_shot_budget.ipynb) | Five-cycle noise thresholds, gate errors and finite-shot budgets |
+| [five_cycle_assemblage.ipynb](five_cycle_assemblage.ipynb) | Full five-cycle assemblage, exact global-white-noise boundary at unequal sharpnesses and attainable projected-score envelope |
 | [plot_figures.ipynb](plot_figures.ipynb) | Publication figures |
 
 Run the notebooks from the repository root. Execute the two-site census before the stabiliser optimisation notebook; execute the multipartite graph notebook before plotting. CSV results are written to `data/` and vector figures to `figures/`.
@@ -40,7 +41,7 @@ To run all calculations, including the computationally intensive two-site census
 bash reproduce.sh --full
 ```
 
-The supplied `data/two_site_rank_counts.csv` contains the historical census counts recovered from the original vector figure and reported sample sizes. The seeded two-site census notebook independently generates the underlying trial datasets. The multipartite census uses seed 20261202, 50 graphs per size (n = 8, 10, ..., 20), and k = 1, 2, 3. Confidence intervals are pointwise 95% Wilson intervals. The rank criteria are sufficient, not necessary, for certification.
+The supplied `data/two_site_rank_counts.csv` contains the historical census counts recovered from the original vector figure and reported sample sizes. The seeded two-site census notebook independently generates the underlying trial datasets. When these CSVs are present, the plotting notebook checks all counts against the supplied table and uses the regenerated values. The multipartite census uses seed 20261202, 50 graphs per size (n = 8, 10, ..., 20), and k = 1, 2, 3. Confidence intervals are pointwise 95% Wilson intervals. The rank criteria are sufficient, not necessary, for certification. `data/single_site_activation.csv` records the exact connectivity control for single-site activation on the same draws. The five-cycle global-white-noise boundary is exact for the stated adjacent X,Y measurement pairs; local and circuit-noise thresholds are sufficient witness thresholds. The plotting notebook supports Mathtext when LaTeX is unavailable.
 
 ## C++ census programs
 
