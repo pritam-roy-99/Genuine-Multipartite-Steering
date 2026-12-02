@@ -7,7 +7,7 @@ Numerical calculations and figure sources accompanying the manuscript.
 
 ## Reproduction
 
-Python 3.11 or newer is recommended. Install the dependencies and execute the three current notebooks in order from the repository root:
+From the repository root, install the dependencies and run:
 
 ```sh
 python -m venv .venv
@@ -16,33 +16,25 @@ python -m pip install -r requirements.txt
 bash reproduce.sh
 ```
 
-LaTeX, dvipng, type1cm and cm-super are needed for the original Computer Modern typography. The two protocol diagrams also require pdfLaTeX, TikZ and the standalone class. Without LaTeX, the quantitative plots use Matplotlib's mathtext fallback. Executed notebooks and logs are saved in `runs/`; generated CSV files and PDFs are not tracked.
+This executes the graph-state calculations and publication plotting notebook. For Computer Modern typography install LaTeX, dvipng, type1cm and cm-super. Compiling the protocol diagrams also requires pdfLaTeX, TikZ and the standalone class.
 
-## Current calculations
+## Numerical results
 
-| Notebook | Calculation |
+| Notebook | Results |
 |---|---|
-| `collective_activation.ipynb` | Exact rational parity-coupling and noise-concentration tests |
-| `graph_certification.ipynb` | Triangular-tree and seven-cycle stabiliser checks, local-noise tolerances, fixed and all-subset random graph tests |
-| `make_uniform_figures.ipynb` | Current manuscript figures: activation, resources, rank criterion, five-cycle noise and visibility, general noise, gate budget and randomised shot budget |
-| `refresh_bibliography.ipynb` | Optional online retrieval of journal/DOI BibTeX records |
+| `graph_certification.ipynb` | Structured graph-state certification, local depolarisation thresholds and random graph census for multiple untrusted parties |
+| `make_uniform_figures.ipynb` | Activation boundaries, graph resources, noise thresholds, random graph frequencies and finite-shot plots |
+| `calculations/graph_checks.ipynb` | Connected graph atlas census |
+| `calculations/rank_checks.ipynb` | Fixed-pair, all-pair and full-kernel random graph census |
+| `calculations/sparse_checks.ipynb` | Reduced stabiliser sets and dense-graph noise tolerance |
+| `calculations/noise_budget.ipynb` | Five-cycle noise thresholds, circuit errors and shot allocations |
 
-The current publication plates use 3.6 × 3.3-inch panel canvases, 2.55 × 2.35-inch axes, internal legends and vector PDF output. The two editable TikZ protocol sources are in `figures/`.
+To regenerate the original two-site datasets, execute the notebooks in `calculations/` in the order shown in the table. The rank census requires a C++17 compiler and can be computationally expensive. Its generated CSV files are required by the reduced stabiliser search. The plotting notebook uses the historical two-site counts in `data/legacy_rank_counts.csv`, recovered from the original vector figure and sample denominators; the original seeded rank calculation can regenerate the underlying census.
 
-The two calculation notebooks generate `data/parity_tests.csv`, `data/structured_graphs.csv` and `data/random_subsets.csv`. The random graph census uses seed 20261202, 50 graphs for each n = 8, 10, ..., 20 and k = 1, 2, 3, with pointwise 95% Wilson intervals. Each graph is tested for each of the three trust sizes. The structured-family tests include all inequivalent trusted cuts of the specified path and star graphs.
+The generalised random graph census uses seed 20261202, 50 graphs per size, n = 8, 10, ..., 20, and k = 1, 2, 3. Confidence intervals are pointwise 95% Wilson intervals. Numerical rank tests are sufficient certification criteria, not necessary conditions for GMS.
 
-## Earlier specialised calculations
+## Figures
 
-The `legacy/` directory retains the original graph atlas census, noise budgets, reduced stabiliser checks and original seeded two-site rank calculations. The C++17 rank programs are embedded verbatim in a notebook and are compiled only in a temporary directory. The main workflow uses the historical counts in `data/legacy_rank_counts.csv`; those counts were recovered from the original manuscript's vector figure and stated sample denominators, not from archived raw trial data. Run the legacy notebooks to independently regenerate the specialised datasets.
+The plotting notebook generates vector PDF panels with equal axes dimensions and internal legends. Editable sources for the five-cycle and generalised measurement protocols are in `figures/`. Generated datasets, figure exports, notebook checkpoints and execution logs are excluded from version control.
 
-## Bibliography
-
-`references/GMS_References.bib` preserves all 98 citation keys. `references/GMS_citation_audit.csv` records per-entry provenance. The supplied database includes direct publisher exports and reconstructed or metadata-verified entries; it is not a complete set of literal publisher exports. The optional refresh notebook writes a separate database and report without replacing the supplied files.
-
-## Scope
-
-The collective activation boundary applies to the stated orthogonal unbiased binary block measurement model. Graph-state certificates test sufficient criteria; failure of a numerical criterion does not exclude GMS. The sharp five-cycle global white-noise transition is distinguished from sufficient thresholds for other states and noise models. Finite-shot bounds assume independent trials at the specified margins. No experimental data are used.
-
-## Citation
-
-Please cite the manuscript and the Git commit used to reproduce the calculations.
+All numerical results are theoretical; no experimental data are used.

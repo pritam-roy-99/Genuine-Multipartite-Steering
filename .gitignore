@@ -14,8 +14,5 @@ runs/
 /figures/*.png
 /data/*.csv
 !/data/legacy_rank_counts.csv
-/legacy/*.csv
-/references/raw_exports/
-/references/GMS_References_refreshed.bib
-/references/refresh_report.csv
+/calculations/*.csv
 .DS_Store
