@@ -13,7 +13,7 @@ Python 3.11 or later. Install the packages with
 python -m pip install -r requirements.txt
 ```
 
-The two-site census requires a C++17 compiler (`g++`). LaTeX, dvipng, type1cm and cm-super are required for Computer Modern plot typography; the protocol figures also require TikZ and the standalone class.
+The two-site census requires a C++17 compiler (`g++`). The native C++ sources are in [`cpp/`](cpp/); `random_graph_census.ipynb` compiles and runs them without duplicating their source. LaTeX, dvipng, type1cm and cm-super are required for Computer Modern plot typography; the protocol figures also require TikZ and the standalone class.
 
 ## Notebooks
 
@@ -41,5 +41,19 @@ bash reproduce.sh --full
 ```
 
 The supplied `data/two_site_rank_counts.csv` contains the historical census counts recovered from the original vector figure and reported sample sizes. The seeded two-site census notebook independently generates the underlying trial datasets. The multipartite census uses seed 20261202, 50 graphs per size (n = 8, 10, ..., 20), and k = 1, 2, 3. Confidence intervals are pointwise 95% Wilson intervals. The rank criteria are sufficient, not necessary, for certification.
+
+## C++ census programs
+
+- [random_checks.cpp](cpp/random_checks.cpp): fixed-pair and all-pair rank criterion census.
+- [all_pair_checks.cpp](cpp/all_pair_checks.cpp): extended all-pair census through 24 vertices.
+- [full_kernel_checks.cpp](cpp/full_kernel_checks.cpp): full trusted-kernel commutation criterion.
+
+For example, from the repository root, an individual program can be run with
+
+```bash
+mkdir -p data
+g++ -O3 -std=c++17 cpp/random_checks.cpp -o /tmp/gms_random_checks
+(cd data && /tmp/gms_random_checks)
+```
 
 All data are numerical or analytical; no experimental measurements are used.
