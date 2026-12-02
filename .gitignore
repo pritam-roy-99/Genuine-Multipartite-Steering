@@ -13,6 +13,5 @@ runs/
 /figures/*.pdf
 /figures/*.png
 /data/*.csv
-!/data/legacy_rank_counts.csv
-/calculations/*.csv
+!/data/two_site_rank_counts.csv
 .DS_Store

@@ -3,38 +3,43 @@
 Pritam Roy  
 S. N. Bose National Centre for Basic Sciences, Kolkata, India
 
-Numerical calculations and figure sources accompanying the manuscript.
+Numerical results and figure-generation codes accompanying the manuscript.
 
-## Reproduction
+## Requirements
 
-From the repository root, install the dependencies and run:
+Python 3.11 or later. Install the packages with
 
-```sh
-python -m venv .venv
-source .venv/bin/activate
+```bash
 python -m pip install -r requirements.txt
-bash reproduce.sh
 ```
 
-This executes the graph-state calculations and publication plotting notebook. For Computer Modern typography install LaTeX, dvipng, type1cm and cm-super. Compiling the protocol diagrams also requires pdfLaTeX, TikZ and the standalone class.
+The two-site census requires a C++17 compiler (`g++`). LaTeX, dvipng, type1cm and cm-super are required for Computer Modern plot typography; the protocol figures also require TikZ and the standalone class.
 
-## Numerical results
+## Notebooks
 
 | Notebook | Results |
 |---|---|
-| `graph_certification.ipynb` | Structured graph-state certification, local depolarisation thresholds and random graph census for multiple untrusted parties |
-| `make_uniform_figures.ipynb` | Activation boundaries, graph resources, noise thresholds, random graph frequencies and finite-shot plots |
-| `calculations/graph_checks.ipynb` | Connected graph atlas census |
-| `calculations/rank_checks.ipynb` | Fixed-pair, all-pair and full-kernel random graph census |
-| `calculations/sparse_checks.ipynb` | Reduced stabiliser sets and dense-graph noise tolerance |
-| `calculations/noise_budget.ipynb` | Five-cycle noise thresholds, circuit errors and shot allocations |
+| [graph_atlas.ipynb](graph_atlas.ipynb) | Connected graph census and Pauli-frame certification |
+| [random_graph_census.ipynb](random_graph_census.ipynb) | Two-site fixed-pair, all-pair and full-kernel census |
+| [stabiliser_optimisation.ipynb](stabiliser_optimisation.ipynb) | Reduced trusted stabiliser sets and dense-graph noise thresholds |
+| [multipartite_graph_certification.ipynb](multipartite_graph_certification.ipynb) | Structured graph states, local depolarisation and random graph census for multiple untrusted parties |
+| [noise_and_shot_budget.ipynb](noise_and_shot_budget.ipynb) | Five-cycle noise thresholds, gate errors and finite-shot budgets |
+| [plot_figures.ipynb](plot_figures.ipynb) | Publication figures |
 
-To regenerate the original two-site datasets, execute the notebooks in `calculations/` in the order shown in the table. The rank census requires a C++17 compiler and can be computationally expensive. Its generated CSV files are required by the reduced stabiliser search. The plotting notebook uses the historical two-site counts in `data/legacy_rank_counts.csv`, recovered from the original vector figure and sample denominators; the original seeded rank calculation can regenerate the underlying census.
+Run the notebooks from the repository root. Execute the two-site census before the stabiliser optimisation notebook; execute the multipartite graph notebook before plotting. CSV results are written to `data/` and vector figures to `figures/`.
 
-The generalised random graph census uses seed 20261202, 50 graphs per size, n = 8, 10, ..., 20, and k = 1, 2, 3. Confidence intervals are pointwise 95% Wilson intervals. Numerical rank tests are sufficient certification criteria, not necessary conditions for GMS.
+To reproduce the figures and multipartite results:
 
-## Figures
+```bash
+bash reproduce.sh
+```
 
-The plotting notebook generates vector PDF panels with equal axes dimensions and internal legends. Editable sources for the five-cycle and generalised measurement protocols are in `figures/`. Generated datasets, figure exports, notebook checkpoints and execution logs are excluded from version control.
+To run all calculations, including the computationally intensive two-site census:
 
-All numerical results are theoretical; no experimental data are used.
+```bash
+bash reproduce.sh --full
+```
+
+The supplied `data/two_site_rank_counts.csv` contains the historical census counts recovered from the original vector figure and reported sample sizes. The seeded two-site census notebook independently generates the underlying trial datasets. The multipartite census uses seed 20261202, 50 graphs per size (n = 8, 10, ..., 20), and k = 1, 2, 3. Confidence intervals are pointwise 95% Wilson intervals. The rank criteria are sufficient, not necessary, for certification.
+
+All data are numerical or analytical; no experimental measurements are used.

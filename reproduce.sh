@@ -1,18 +1,26 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
-mkdir -p runs
-run_dir="$(mktemp -d "runs/$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX")"
-mkdir -p "$run_dir/executed_notebooks"
-exec > >(tee "$run_dir/reproduce.log") 2>&1
-trap 'status=$?; printf "exit_status=%s\n" "$status" > "$run_dir/status.txt"' EXIT
-for notebook in graph_certification.ipynb make_uniform_figures.ipynb; do
+mkdir -p data figures runs
+run_dir="$(mktemp -d runs/reproduction-XXXXXX)"
+run_notebook() {
     jupyter nbconvert --to notebook --execute --ExecutePreprocessor.timeout=-1 \
-      --ExecutePreprocessor.kernel_name=python3 --output-dir="$run_dir/executed_notebooks" "$notebook"
-done
+        --ExecutePreprocessor.kernel_name=python3 --output-dir="$run_dir" "$1"
+}
+case "${1:-}" in
+    --full)
+        run_notebook graph_atlas.ipynb
+        run_notebook random_graph_census.ipynb
+        run_notebook stabiliser_optimisation.ipynb
+        ;;
+    "") ;;
+    *) echo "Usage: bash reproduce.sh [--full]" >&2; exit 2 ;;
+esac
+run_notebook multipartite_graph_certification.ipynb
+run_notebook noise_and_shot_budget.ipynb
+run_notebook plot_figures.ipynb
 if command -v pdflatex >/dev/null 2>&1; then
     (cd figures && pdflatex -interaction=nonstopmode -halt-on-error protocol.tex && pdflatex -interaction=nonstopmode -halt-on-error collective_protocol.tex)
 else
-    echo "pdfLaTeX unavailable; TikZ protocol diagrams not compiled."
+    echo "pdfLaTeX unavailable; protocol diagrams not compiled."
 fi
-printf 'Completed: %s\n' "$run_dir"
