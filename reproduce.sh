@@ -5,31 +5,14 @@ mkdir -p runs
 run_dir="$(mktemp -d "runs/$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX")"
 mkdir -p "$run_dir/executed_notebooks"
 exec > >(tee "$run_dir/reproduce.log") 2>&1
-finish_run() {
-  status=$?
-  printf 'exit_status=%s\n' "$status" > "$run_dir/status.txt"
-  printf 'Run finished with exit status %s. Log and notebooks: %s\n' "$status" "$run_dir"
-}
-trap finish_run EXIT
-printf 'Reproduction run: %s\n' "$run_dir"
-run_notebook() {
-  printf 'Running notebook: %s\n' "$1"
-  jupyter nbconvert --to notebook --execute \
-    --ExecutePreprocessor.timeout=-1 \
-    --ExecutePreprocessor.kernel_name=python3 \
-    --output-dir="$run_dir/executed_notebooks" "$1"
-  printf 'Completed: %s\n' "$1"
-}
-run_notebook graph_checks.ipynb
-g++ -O3 -std=c++17 random_checks.cpp -o random_checks
-./random_checks
-g++ -O3 -std=c++17 all_pair_checks.cpp -o all_pair_checks
-./all_pair_checks
-g++ -O3 -std=c++17 full_kernel_checks.cpp -o "$run_dir/full_kernel_checks"
-"$run_dir/full_kernel_checks"
-run_notebook sparse_checks.ipynb
-run_notebook noise_budget.ipynb
-run_notebook make_figures.ipynb
-(cd figures && pdflatex -interaction=nonstopmode -halt-on-error protocol.tex)
-printf 'Completed: all calculations and figures completed\n'
-
+trap 'status=$?; printf "exit_status=%s\n" "$status" > "$run_dir/status.txt"' EXIT
+for notebook in collective_activation.ipynb graph_certification.ipynb make_uniform_figures.ipynb; do
+    jupyter nbconvert --to notebook --execute --ExecutePreprocessor.timeout=-1 \
+      --ExecutePreprocessor.kernel_name=python3 --output-dir="$run_dir/executed_notebooks" "$notebook"
+done
+if command -v pdflatex >/dev/null 2>&1; then
+    (cd figures && pdflatex -interaction=nonstopmode -halt-on-error protocol.tex && pdflatex -interaction=nonstopmode -halt-on-error collective_protocol.tex)
+else
+    echo "pdfLaTeX unavailable; TikZ protocol diagrams not compiled."
+fi
+printf 'Completed: %s\n' "$run_dir"
